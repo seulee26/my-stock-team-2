@@ -1,0 +1,5 @@
+# 주식 분석 팀이 쓰는 파이썬 라이브러리
+# 설치:  py -m pip install -r requirements.txt
+finance-datareader   # 주가·거래량 데이터 (API 키 불필요)
+pykrx                # 시가총액·거래대금 데이터 (API 키 불필요)
+python-pptx          # 리포트를 PPTX 슬라이드로 변환
