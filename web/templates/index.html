@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>주식 리서치 팀 · 종목명 → PPTX 리포트</title>
+<style>
+  :root{
+    --paper:#FAF8F3; --card:#FFFFFF; --ink:#16263B; --slate:#4A5564;
+    --slate2:#737E8C; --hair:#E7E3DA; --navy:#16263B; --accent:#E45A1B;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);
+       font-family:"맑은 고딕","Malgun Gothic",system-ui,sans-serif;line-height:1.6}
+  .wrap{max-width:760px;margin:0 auto;padding:64px 24px 80px}
+  .eyebrow{color:var(--accent);font-weight:700;letter-spacing:.14em;font-size:12px}
+  h1{font-family:Georgia,"Noto Serif KR",serif;font-size:40px;margin:.3em 0 .15em;font-weight:700}
+  .sub{color:var(--slate);font-size:16px;margin-bottom:8px}
+  .team{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 30px}
+  .chip{background:var(--card);border:1px solid var(--hair);border-radius:999px;
+        padding:6px 14px;font-size:13px;color:var(--slate)}
+  .chip b{color:var(--ink)}
+  form{display:flex;gap:10px;margin-bottom:14px}
+  input[type=text]{flex:1;padding:15px 18px;font-size:17px;border:1.5px solid var(--hair);
+        border-radius:12px;background:var(--card);color:var(--ink);outline:none}
+  input[type=text]:focus{border-color:var(--navy)}
+  button{padding:0 26px;font-size:16px;font-weight:700;border:none;border-radius:12px;
+        background:var(--navy);color:#fff;cursor:pointer;white-space:nowrap}
+  button:disabled{opacity:.55;cursor:default}
+  .hint{font-size:13px;color:var(--slate2)}
+  .quick{margin-top:6px;font-size:13px;color:var(--slate2)}
+  .quick a{color:var(--accent);text-decoration:none;margin-right:12px;cursor:pointer}
+  #status{margin-top:30px}
+  .card{background:var(--card);border:1px solid var(--hair);border-radius:16px;padding:26px}
+  .spin{width:20px;height:20px;border:3px solid var(--hair);border-top-color:var(--accent);
+        border-radius:50%;display:inline-block;vertical-align:-4px;margin-right:10px;
+        animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .steps{margin:14px 0 0;padding:0;list-style:none;font-size:14px;color:var(--slate)}
+  .steps li{padding:3px 0}
+  .dl{display:inline-block;margin-top:8px;background:var(--accent);color:#fff;
+      padding:13px 22px;border-radius:12px;text-decoration:none;font-weight:700}
+  .err{color:#C0392B}
+  .ok-meta{font-size:13px;color:var(--slate2);margin-top:10px}
+  .foot{margin-top:40px;font-size:12px;color:var(--slate2);border-top:1px solid var(--hair);padding-top:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">EQUITY RESEARCH · 가치투자 관점</div>
+  <h1>종목명만 넣으면, PPTX 리포트</h1>
+  <p class="sub">애널리스트 4인 팀이 협업해 리서치를 만들고 7슬라이드 PPTX로 내보냅니다.</p>
+
+  <div class="team">
+    <span class="chip">🏦 <b>펀더멘털</b> 재무·실적</span>
+    <span class="chip">📊 <b>시장/기술</b> 주가·추세</span>
+    <span class="chip">📰 <b>뉴스/심리</b> 이슈·공시</span>
+    <span class="chip">🛡️ <b>리스크</b> 위험 점검</span>
+  </div>
+
+  <form id="form">
+    <input type="text" id="query" placeholder="예: 삼성전자 (또는 6자리 코드 005930)" autocomplete="off" autofocus>
+    <button type="submit" id="go">리포트 생성</button>
+  </form>
+  <div class="hint">실시간 시세는 FinanceDataReader·pykrx, 분석은 Claude가 작성합니다. 생성에 1~2분 걸릴 수 있습니다.</div>
+  <div class="quick">바로 시도:
+    <a data-q="삼성전자">삼성전자</a><a data-q="SK하이닉스">SK하이닉스</a><a data-q="NAVER">NAVER</a><a data-q="카카오">카카오</a>
+  </div>
+
+  <div id="status"></div>
+
+  <div class="foot">본 자료는 <b>학습용</b> 분석이며, 매수·매도 판단과 최종 결정의 책임은 독자에게 있습니다.</div>
+</div>
+
+<script>
+const form = document.getElementById('form');
+const input = document.getElementById('query');
+const go = document.getElementById('go');
+const status = document.getElementById('status');
+
+document.querySelectorAll('.quick a').forEach(a=>{
+  a.onclick = ()=>{ input.value = a.dataset.q; form.requestSubmit(); };
+});
+
+form.onsubmit = async (e)=>{
+  e.preventDefault();
+  const query = input.value.trim();
+  if(!query) return;
+  go.disabled = true;
+  status.innerHTML = `<div class="card">
+      <div><span class="spin"></span><b>${query}</b> 분석 중입니다…</div>
+      <ul class="steps">
+        <li>① 실시간 시세 수집 (FinanceDataReader · pykrx)</li>
+        <li>② 애널리스트 팀이 재무·뉴스·리스크 작성 (Claude + 웹검색)</li>
+        <li>③ 7슬라이드 PPTX 리포트 빌드</li>
+      </ul>
+      <div class="ok-meta">잠시만 기다려 주세요. 창을 닫지 마세요.</div>
+    </div>`;
+  try{
+    const res = await fetch('/generate', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({query})
+    });
+    const j = await res.json();
+    if(j.ok){
+      status.innerHTML = `<div class="card">
+          <div style="font-size:18px;font-weight:700">✅ ${j.name} (${j.code}) 리포트가 완성되었습니다.</div>
+          <a class="dl" href="${j.download}">⬇ PPTX 다운로드</a>
+          <div class="ok-meta">기준일 ${j.asof} · 7슬라이드 · 학습용 분석</div>
+        </div>`;
+    }else{
+      status.innerHTML = `<div class="card"><div class="err">⚠ ${j.error||'오류가 발생했습니다.'}</div></div>`;
+    }
+  }catch(err){
+    status.innerHTML = `<div class="card"><div class="err">⚠ 요청 실패: ${err}</div></div>`;
+  }finally{
+    go.disabled = false;
+  }
+};
+</script>
+</body>
+</html>

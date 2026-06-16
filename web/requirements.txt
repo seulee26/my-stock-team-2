@@ -1,0 +1,6 @@
+# 웹앱 의존성 — 설치:  py -m pip install -r web/requirements.txt
+flask                # 웹 서버
+anthropic            # Claude API (분석 작성)
+finance-datareader   # 실시간 시세 (무키)
+pykrx                # 시가총액 (무키)
+python-pptx          # PPTX 빌드
